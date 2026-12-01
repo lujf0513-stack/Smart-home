@@ -1888,7 +1888,7 @@ if(err){
             // 1、所有 Sheet：D列命令词ID=1 的行为唤醒词，替换 C列cmd 为输入框唤醒词
             // 2、所有 Sheet：同时替换单元格中原有“智能管家”为输入框唤醒词
             // 3、表格<0>、表格<1>：其它命令按 D列命令词ID 精准替换 C列cmd
-            // 4、其它 Sheet：只处理唤醒词，不做其它命令词ID替换
+            // 4、<2>ir 仅修正末尾两行的红外动作码，其余仅处理唤醒词
             let wb3 = XLSX.utils.book_new();
 
             let idToCmd = new Map();
@@ -1955,6 +1955,19 @@ if(err){
                         const insertAt = hysData.findIndex((row, index) =>
                             index > 0 && Number(normId((row || [])[3])) > id);
                         hysData.splice(insertAt < 0 ? hysData.length : insertAt, 0, newRow);
+                    }
+                }
+
+                // <2>ir：只修正末尾两行的M列动作码，保留原命令名称。
+                if (sheetIndex === 2) {
+                    const irUpdates = new Map([
+                        ["6204", "193"],
+                        ["6205", "203+353"]
+                    ]);
+                    for (const row of hysData) {
+                        const action = irUpdates.get(normId((row || [])[4])); // E列语义ID
+                        if (!action) continue;
+                        row[12] = action;
                     }
                 }
 
